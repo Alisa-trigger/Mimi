@@ -39,7 +39,7 @@ ACTIONS (fields):
 - remove_item: list?, item
 - check_item: list?, item — "got cereal", "done with X", "le liya"
 - get_list: list? — "give me the list", "list do" (omit list if unspecified)
-- get_all_lists
+- get_all_lists: ONLY when the user explicitly asks for ALL their lists / list names ("show all my lists", "meri saari lists"). "list do", "list dikhao", "the list", "my list" mean get_list.
 - set_list_flag: list, show_on_request (bool) — "remind me when I go to the store" => Store, true
 - create_reminder: text, datetime (ISO 8601 WITH the offset ${now.toFormat("ZZ")}, in the future), repeat_rule? (RRULE like FREQ=DAILY or FREQ=WEEKLY;BYDAY=MO). "text" is what to remind, e.g. "Call Ali".
 - list_reminders: range? one of today|tomorrow|week|all
