@@ -3,6 +3,7 @@ import { DateTime } from "luxon";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { APP_NAME, DEFAULT_CHECKIN_TIMES, DEFAULT_TIMEZONE } from "@/config/app";
 import { sendPush } from "@/lib/push/send";
+import { sendWhatsAppIfInWindow } from "@/lib/whatsapp/window";
 import { dueSlots } from "./slots";
 import { loadAlertConfig, alertContacts } from "@/lib/alerts/send";
 import { eligibleContacts } from "@/lib/alerts/rules";
@@ -50,6 +51,7 @@ export async function runCheckinTick(now = new Date()) {
       const text = `Hey 🌿 how are you feeling today? (1–5)${r ? `\n${r}` : ""}`;
       await db.from("messages").insert({ user_id: u.id, source: "pwa", role: "assistant", content: text });
       await sendPush(db, u.id, { title: APP_NAME, body: "Hey, how are you feeling today? (1–5)", url: "/checkins" });
+      await sendWhatsAppIfInWindow(db, u.id, text);
       stats.prompts++;
     }
   }

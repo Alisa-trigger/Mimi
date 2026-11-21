@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { APP_NAME } from "@/config/app";
 import { sendPush } from "@/lib/push/send";
+import { sendWhatsAppIfInWindow } from "@/lib/whatsapp/window";
 import { nextOccurrence } from "./schedule";
 import { pushReminderToGoogle } from "@/lib/google/sync";
 
@@ -40,6 +41,9 @@ export async function runTick(now = new Date()) {
     });
     stats.sent++;
     stats.delivered += res.delivered;
+    // Free only inside the 24h WhatsApp window; skipped silently otherwise.
+    await sendWhatsAppIfInWindow(db, claimed.user_id, `Just a gentle nudge: ${claimed.text}
+(Reply "snooze 10 minutes" if you need a little longer.)`);
   }
 
   // 2) One re-nudge for unacknowledged reminders.
