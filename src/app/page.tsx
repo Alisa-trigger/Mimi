@@ -30,6 +30,9 @@ export default function Landing() {
         </p>
         <WaitlistForm />
       </Card>
+      <p className="mt-10 text-center text-sm text-muted">
+        <Link href="/privacy" className="underline">Privacy</Link> · <Link href="/terms" className="underline">Terms</Link>
+      </p>
     </main>
   );
 }
