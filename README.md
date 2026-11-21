@@ -1,4 +1,4 @@
-# Yaad
+# Mimi
 
 A calm, gentle memory and reminder assistant. Talk to it in English or Roman Urdu (text or voice) in the web app (installable PWA) or WhatsApp. It keeps your lists, reminds you on time, checks in on you daily, and can optionally tell a trusted person if you need support.
 
@@ -27,5 +27,5 @@ Rename the product in one place: `src/config/app.ts`.
 
 ## Safety design
 - Trusted-contact alerts are **opt-in, off by default**, per-contact consent, rule-based (never LLM mood-guessing), and email only. Emails never include messages or mood.
-- Crisis phrases get a fixed reply with the Umang helpline (0311-7786264). Yaad never counsels or diagnoses.
+- Crisis phrases get a fixed reply with the Umang helpline (0311-7786264). Mimi never counsels or diagnoses.
 - RLS on every table; tokens encrypted with AES-256-GCM; secrets server-side only.

@@ -4,7 +4,7 @@ create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
 select cron.schedule(
-  'yaad-tick',
+  'mimi-tick',
   '* * * * *',
   $$
   select net.http_post(
@@ -14,4 +14,4 @@ select cron.schedule(
   );
   $$
 );
--- To stop it: select cron.unschedule('yaad-tick');
+-- To stop it: select cron.unschedule('mimi-tick');

@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/layout/PageShell";
 type Item = { id: string; text: string; note: string | null; done: boolean };
 type List = { id: string; name: string; items: Item[] };
 
-const CACHE_KEY = "yaad:lists:v1";
+const CACHE_KEY = "mimi:lists:v1";
 
 export function ListsView() {
   const [lists, setLists] = useState<List[] | null>(null);
@@ -44,7 +44,7 @@ export function ListsView() {
 
   if (!lists) return <p className="text-muted">Loading…</p>;
   const visible = lists.filter((l) => l.items.length > 0);
-  if (!visible.length) return <EmptyState message="Nothing on your lists. Tell Yaad “need to buy milk” ☁️" />;
+  if (!visible.length) return <EmptyState message="Nothing on your lists. Tell Mimi “need to buy milk” ☁️" />;
 
   return (
     <div className="space-y-4">

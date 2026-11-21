@@ -1,5 +1,5 @@
-/* Yaad service worker: web push + notification actions + light offline shell. */
-const CACHE = "yaad-shell-v1";
+/* Mimi service worker: web push + notification actions + light offline shell. */
+const CACHE = "mimi-shell-v1";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -15,9 +15,9 @@ self.addEventListener("push", (event) => {
       ]
     : [];
   event.waitUntil(
-    self.registration.showNotification(d.title || "Yaad", {
+    self.registration.showNotification(d.title || "Mimi", {
       body: d.body || "",
-      tag: d.reminderId || "yaad",
+      tag: d.reminderId || "mimi",
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       data: d,

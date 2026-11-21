@@ -57,12 +57,12 @@ export function ChatView() {
   const sysNote = (content: string) => setMsgs((m) => [...m, { id: "s" + Date.now(), role: "assistant", content }]);
 
   return (
-    <div className="flex h-[calc(100dvh-5rem)] flex-col">
+    <div className="mx-auto flex h-dvh max-w-2xl flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
       <div className="flex-1 space-y-3 overflow-y-auto px-4 pt-6 pb-4" aria-live="polite">
         {loaded && msgs.length === 0 && (
           <div className="flex flex-col items-center gap-3 py-10 text-center text-muted">
             <Mascot />
-            <p>Tell me what to remember. Try “need to buy milk” or “kal 5 baje doctor yaad dilana”.</p>
+            <p>Tell me what to remember. Try “need to buy milk” or “kal 5 baje doctor mimi dilana”.</p>
           </div>
         )}
         {msgs.map((m) => (
@@ -87,7 +87,7 @@ export function ChatView() {
         }}
         className="flex items-center gap-2 border-t border-border bg-bg px-3 py-3"
       >
-        <label htmlFor="msg" className="sr-only">Message Yaad</label>
+        <label htmlFor="msg" className="sr-only">Message Mimi</label>
         <Input id="msg" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type or speak…" maxLength={1500} autoComplete="off" />
         <VoiceButton value={text} onChange={setText} onError={sysNote} />
         <Button type="submit" disabled={busy || !text.trim()} className="px-5">Send</Button>

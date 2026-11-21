@@ -13,7 +13,7 @@ export async function transcribe(audio: Blob, filename = "voice.webm"): Promise<
   form.append("response_format", "verbose_json");
   form.append("temperature", "0");
   // Nudges Whisper to write Roman Urdu / English instead of Urdu script.
-  form.append("prompt", "Roman Urdu and English mixed. Reminders, lists, kal, parso, baje, yaad dilana.");
+  form.append("prompt", "Roman Urdu and English mixed. Reminders, lists, kal, parso, baje, mimi dilana.");
 
   const res = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
     method: "POST",

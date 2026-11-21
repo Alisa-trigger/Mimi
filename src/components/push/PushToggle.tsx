@@ -85,17 +85,17 @@ export function PushToggle({ onChange }: { onChange?: (on: boolean) => void }) {
   if (state === "needs-install")
     return (
       <div className="rounded-2xl bg-accent-soft p-4">
-        <p className="font-semibold">On iPhone, add Yaad to your Home Screen first</p>
+        <p className="font-semibold">On iPhone, add Mimi to your Home Screen first</p>
         <ol className="mt-2 list-decimal pl-5">
           <li>Tap the Share button in Safari.</li>
           <li>Choose “Add to Home Screen”, then Add.</li>
-          <li>Open Yaad from your Home Screen and turn on notifications here.</li>
+          <li>Open Mimi from your Home Screen and turn on notifications here.</li>
         </ol>
         <p className="mt-2 text-sm text-muted">Needs iOS 16.4 or newer.</p>
       </div>
     );
   if (state === "unsupported") return <p className="text-muted">This browser can&apos;t show notifications. Try Chrome or Safari (installed).</p>;
-  if (state === "denied") return <p className="text-muted">Notifications are blocked. Allow them for Yaad in your browser or phone settings, then come back.</p>;
+  if (state === "denied") return <p className="text-muted">Notifications are blocked. Allow them for Mimi in your browser or phone settings, then come back.</p>;
   return state === "on" ? (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">

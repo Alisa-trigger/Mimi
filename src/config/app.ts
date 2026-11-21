@@ -1,5 +1,5 @@
 /** Single place to rename the product and tweak defaults. */
-export const APP_NAME = "Yaad";
+export const APP_NAME = "Mimi";
 export const APP_TAGLINE = "A gentle memory for the things you carry.";
 
 export const DEFAULT_TIMEZONE = "Asia/Karachi";

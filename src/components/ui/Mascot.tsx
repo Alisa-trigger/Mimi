@@ -3,7 +3,7 @@ export function Mascot({ size = 96, className = "" }: { size?: number; className
   return (
     <svg
       role="img"
-      aria-label="Yaad, a sleepy little cloud-bird"
+      aria-label="Mimi, a sleepy little cloud-bird"
       width={size}
       height={size}
       viewBox="0 0 96 96"

@@ -12,7 +12,7 @@ export const metadata = { title: "Settings" };
 
 export default function Page() {
   return (
-    <PageShell title="Settings" subtitle="Make Yaad feel like yours.">
+    <PageShell title="Settings" subtitle="Make Mimi feel like yours.">
       <div className="space-y-4">
         <Card><h2 className="mb-3 text-xl">Notifications</h2><PushToggle /></Card>
         <Card><h2 className="mb-3 text-xl">Reminders &amp; check-ins</h2><SettingsForm /></Card>

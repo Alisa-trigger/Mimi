@@ -1,4 +1,4 @@
--- Yaad: initial schema + Row Level Security
+-- Mimi: initial schema + Row Level Security
 -- Run in Supabase Dashboard > SQL Editor (or `supabase db push`).
 
 create extension if not exists pgcrypto;

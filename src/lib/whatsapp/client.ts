@@ -5,7 +5,7 @@ const GRAPH = "https://graph.facebook.com/v21.0";
 /**
  * 24-HOUR WINDOW RULE (important, and why reminders do NOT go through WhatsApp):
  * Free-form messages like these can only be sent as a REPLY within 24h of the user's
- * last message to us. Anything Yaad would START outside that window needs a pre-approved,
+ * last message to us. Anything Mimi would START outside that window needs a pre-approved,
  * PAID template. So WhatsApp here is conversation only; time-based reminders use web push.
  */
 export async function sendWhatsAppText(to: string, body: string): Promise<boolean> {

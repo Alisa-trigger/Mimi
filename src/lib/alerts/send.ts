@@ -5,10 +5,10 @@ import type { Contact } from "./rules";
 export type AlertKind = "mood_low" | "no_response" | "explicit" | "crisis";
 
 const BODY: Record<AlertKind, string> = {
-  mood_low: "They asked Yaad to let you know when they may be having a hard time. A call or message from you today could mean a lot.",
-  no_response: "Yaad hasn't heard back from them in a while, and they asked it to let you know. It may be worth checking in on them.",
-  explicit: "They asked Yaad to tell you they need help. Please reach out to them as soon as you can.",
-  crisis: "Something they told Yaad suggests they may be in distress. Please check on them right away. In Pakistan, the Umang helpline is 0311-7786264.",
+  mood_low: "They asked Mimi to let you know when they may be having a hard time. A call or message from you today could mean a lot.",
+  no_response: "Mimi hasn't heard back from them in a while, and they asked it to let you know. It may be worth checking in on them.",
+  explicit: "They asked Mimi to tell you they need help. Please reach out to them as soon as you can.",
+  crisis: "Something they told Mimi suggests they may be in distress. Please check on them right away. In Pakistan, the Umang helpline is 0311-7786264.",
 };
 
 /**
@@ -38,10 +38,10 @@ export async function alertContacts(
           method: "POST",
           headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
           body: JSON.stringify({
-            from: process.env.RESEND_FROM || "Yaad <onboarding@resend.dev>",
+            from: process.env.RESEND_FROM || "Mimi <onboarding@resend.dev>",
             to: [c.email],
             subject: `A gentle heads-up about ${who}`,
-            text: `Hi ${c.name},\n\n${who} chose you as a trusted contact on Yaad, a personal memory and reminder app.\n\n${BODY[kind]}\n\nThis message does not include anything they wrote or shared in the app.\n`,
+            text: `Hi ${c.name},\n\n${who} chose you as a trusted contact on Mimi, a personal memory and reminder app.\n\n${BODY[kind]}\n\nThis message does not include anything they wrote or shared in the app.\n`,
           }),
           signal: AbortSignal.timeout(10000),
         });

@@ -13,7 +13,7 @@ type Row = {
 
 /**
  * Mirrors a reminder's CURRENT state to Google (Tasks, and Calendar if enabled).
- * Call after any create / done / snooze / cancel. Never throws; Yaad works fine without Google.
+ * Call after any create / done / snooze / cancel. Never throws; Mimi works fine without Google.
  */
 export async function pushReminderToGoogle(reminderId: string, db: SupabaseClient = createAdminClient()) {
   try {
@@ -30,7 +30,7 @@ export async function pushReminderToGoogle(reminderId: string, db: SupabaseClien
     // (Tasks only stores a due DATE; the exact time lives in the notes and in Calendar.)
     const taskBody = {
       title: r.text,
-      notes: `Yaad reminder, ${new Date(r.due_at).toLocaleString("en-GB", { timeZone: r.timezone })}`,
+      notes: `Mimi reminder, ${new Date(r.due_at).toLocaleString("en-GB", { timeZone: r.timezone })}`,
       due: new Date(r.due_at).toISOString(),
     };
     if (r.status === "cancelled") {
@@ -55,7 +55,7 @@ export async function pushReminderToGoogle(reminderId: string, db: SupabaseClien
       const start = new Date(r.due_at);
       const event = {
         summary: r.text,
-        description: "Created by Yaad",
+        description: "Created by Mimi",
         start: { dateTime: start.toISOString(), timeZone: r.timezone },
         end: { dateTime: new Date(start.getTime() + 15 * 60_000).toISOString(), timeZone: r.timezone },
         reminders: { useDefault: false, overrides: [{ method: "popup", minutes: 0 }] },

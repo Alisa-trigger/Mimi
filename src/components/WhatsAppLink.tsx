@@ -30,10 +30,10 @@ export function WhatsAppLink() {
     );
   return (
     <div className="space-y-3">
-      <p className="text-muted">Talk to Yaad on WhatsApp, with text or voice notes. Reminders still arrive as app notifications.</p>
+      <p className="text-muted">Talk to Mimi on WhatsApp, with text or voice notes. Reminders still arrive as app notifications.</p>
       {code ? (
         <div className="rounded-2xl bg-primary-soft p-4">
-          <p>Send this message{code.to ? ` to ${code.to}` : " to Yaad's WhatsApp number"} within 15 minutes:</p>
+          <p>Send this message{code.to ? ` to ${code.to}` : " to Mimi's WhatsApp number"} within 15 minutes:</p>
           <p className="my-2 text-2xl font-bold tracking-wider">link {code.code}</p>
           <Button variant="ghost" onClick={load}>I sent it</Button>
         </div>

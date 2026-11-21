@@ -1,4 +1,4 @@
-# Yaad: Setup (Phase 1)
+# Mimi: Setup (Phase 1)
 
 Everything here is free-tier.
 
@@ -71,7 +71,7 @@ npm run tick     # terminal 2: stands in for the production scheduler
    WhatsApp → Configuration → Callback URL `https://<tunnel>/api/whatsapp/webhook` + your verify token → subscribe to **messages**.
 7. In the app: Settings → **Link WhatsApp**, then send `link 123456` from WhatsApp.
 
-Replies are free inside the 24h window. Yaad never *starts* WhatsApp messages (that needs paid templates).
+Replies are free inside the 24h window. Mimi never *starts* WhatsApp messages (that needs paid templates).
 
 ---
 
@@ -89,7 +89,7 @@ Your Google Cloud project (same one used for sign-in):
    While the app is in *Testing*, add yourself under **Test users**. Google shows an "unverified app" warning; click Advanced → Continue.
    (Testing-mode refresh tokens expire after 7 days. Publish the app, or just reconnect, to avoid that.)
 4. Copy the Client ID / Secret into `.env.local` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), restart `npm run dev`.
-5. Settings → **Connect Google**. New reminders then appear in Google Tasks (and Calendar if you tick it); marking one done in Yaad completes it in Tasks.
+5. Settings → **Connect Google**. New reminders then appear in Google Tasks (and Calendar if you tick it); marking one done in Mimi completes it in Tasks.
 
 ## Email alerts for trusted contacts (Resend, free)
 1. https://resend.com → API Keys → create → `RESEND_API_KEY`.

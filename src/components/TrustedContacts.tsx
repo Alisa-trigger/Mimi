@@ -12,8 +12,8 @@ type Log = { id: string; reason: string; sent_at: string; trusted_contacts: { na
 const REASON: Record<string, string> = {
   mood_low: "You said you were low, and said yes",
   no_response: "No response to check-ins",
-  explicit: "You asked Yaad to tell them",
-  crisis: "You told Yaad something worrying",
+  explicit: "You asked Mimi to tell them",
+  crisis: "You told Mimi something worrying",
 };
 const sel = "min-h-12 rounded-2xl border border-border bg-surface px-3";
 
@@ -85,8 +85,8 @@ export function TrustedContacts() {
         <p className="font-semibold">This is optional and off by default.</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>You choose up to 2 people and switch each one on yourself.</li>
-          <li>Yaad only emails them in the situations you tick below, or if you ever tell Yaad you&apos;re thinking of harming yourself.</li>
-          <li>For a low mood, Yaad <b>asks you first</b>. For &ldquo;no response&rdquo;, it tells them automatically, because that&apos;s what you chose.</li>
+          <li>Mimi only emails them in the situations you tick below, or if you ever tell Mimi you&apos;re thinking of harming yourself.</li>
+          <li>For a low mood, Mimi <b>asks you first</b>. For &ldquo;no response&rdquo;, it tells them automatically, because that&apos;s what you chose.</li>
           <li>The email says you may need support. It never includes anything you wrote or your mood.</li>
           <li>You can turn everything off at any time.</li>
         </ul>
@@ -103,7 +103,7 @@ export function TrustedContacts() {
           </div>
           {confirming === c.id ? (
             <div className="mt-3 space-y-2 rounded-xl bg-accent-soft p-3">
-              <p>Allow Yaad to email <b>{c.name}</b> ({c.email}) in the situations below? Nothing you write is shared.</p>
+              <p>Allow Mimi to email <b>{c.name}</b> ({c.email}) in the situations below? Nothing you write is shared.</p>
               <div className="flex gap-2">
                 <Button onClick={() => setConsent(c.id, true)}>Yes, turn on</Button>
                 <Button variant="ghost" onClick={() => setConfirming(null)}>Cancel</Button>
@@ -113,7 +113,7 @@ export function TrustedContacts() {
             <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3">
               <input type="checkbox" className="size-6 accent-(--primary)" checked={c.consent_enabled}
                 onChange={(e) => (e.target.checked ? setConfirming(c.id) : setConsent(c.id, false))} />
-              <span>Allow Yaad to contact {c.name}</span>
+              <span>Allow Mimi to contact {c.name}</span>
             </label>
           )}
         </div>
@@ -137,14 +137,14 @@ export function TrustedContacts() {
 
       {contacts.length > 0 && (
         <fieldset className="space-y-3">
-          <legend className="mb-1 text-lg font-semibold">When should Yaad reach out?</legend>
+          <legend className="mb-1 text-lg font-semibold">When should Mimi reach out?</legend>
           <label className="flex min-h-12 items-center gap-3">
             <input type="checkbox" className="size-6 accent-(--primary)" checked={!!rule("mood_low")?.enabled} onChange={(e) => setRule("mood_low", { enabled: e.target.checked })} />
             <span>I rate my mood</span>
             <select className={sel} aria-label="Mood threshold" value={rule("mood_low")?.threshold ?? 1} onChange={(e) => setRule("mood_low", { threshold: Number(e.target.value) })}>
               <option value={1}>1</option><option value={2}>1 or 2</option>
             </select>
-            <span>(Yaad asks me first)</span>
+            <span>(Mimi asks me first)</span>
           </label>
           <label className="flex min-h-12 flex-wrap items-center gap-3">
             <input type="checkbox" className="size-6 accent-(--primary)" checked={!!rule("no_response")?.enabled} onChange={(e) => setRule("no_response", { enabled: e.target.checked })} />
@@ -155,7 +155,7 @@ export function TrustedContacts() {
           </label>
           <label className="flex min-h-12 items-center gap-3">
             <input type="checkbox" className="size-6 accent-(--primary)" checked={!!rule("explicit")?.enabled} onChange={(e) => setRule("explicit", { enabled: e.target.checked })} />
-            <span>I ask Yaad, like &ldquo;tell Sara I need help&rdquo;</span>
+            <span>I ask Mimi, like &ldquo;tell Sara I need help&rdquo;</span>
           </label>
           {!anyConsent && <p className="text-sm text-muted">Nothing will be sent until you allow at least one person above.</p>}
         </fieldset>

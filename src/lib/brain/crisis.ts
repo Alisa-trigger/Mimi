@@ -1,6 +1,6 @@
 /**
  * HARD-CODED crisis path. Runs BEFORE the LLM, never delegated to it.
- * Yaad does not counsel or diagnose; it responds calmly and points to help.
+ * Mimi does not counsel or diagnose; it responds calmly and points to help.
  * (Alerting the trusted contact is wired in Phase 7 via `onCrisis`.)
  */
 

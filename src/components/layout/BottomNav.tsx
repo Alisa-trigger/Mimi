@@ -26,7 +26,7 @@ export function BottomNav() {
       aria-label="Main"
       className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
     >
-      <ul className="mx-auto flex max-w-2xl">
+      <ul className="mx-auto flex max-w-2xl px-1">
         {TABS.map((t) => {
           const active = pathname === t.href || pathname.startsWith(t.href + "/");
           return (
@@ -34,12 +34,12 @@ export function BottomNav() {
               <Link
                 href={t.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-semibold ${
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.66rem] font-semibold leading-tight ${
                   active ? "text-primary" : "text-muted"
                 }`}
               >
                 {icon(t.d)}
-                <span>{t.label}</span>
+                <span className="max-w-full truncate px-0.5">{t.label}</span>
               </Link>
             </li>
           );

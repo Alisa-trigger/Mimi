@@ -22,7 +22,7 @@ export default function Onboarding() {
   const screens = [
     <div key="0" className="space-y-3">
       <h1 className="text-3xl">Hi, I&apos;m {APP_NAME}</h1>
-      <p>I keep your lists, remind you at the right time, and never nag. Just tell me things like “need to buy milk” or “kal 5 baje doctor yaad dilana”. English, Roman Urdu or both.</p>
+      <p>I keep your lists, remind you at the right time, and never nag. Just tell me things like “need to buy milk” or “kal 5 baje doctor mimi dilana”. English, Roman Urdu or both.</p>
     </div>,
     <div key="1" className="space-y-3">
       <h1 className="text-3xl">Gentle nudges</h1>

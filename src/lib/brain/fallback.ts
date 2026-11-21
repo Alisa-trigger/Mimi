@@ -12,7 +12,7 @@ export function fallbackParse(input: string, now: DateTime): LLMResponse | null 
   const lower = t.toLowerCase();
 
   // remind me ... (in N min/hours | at H[:MM] [am/pm])
-  const rem = lower.match(/\b(?:remind me|yaad dila(?:na|do)?)\b/);
+  const rem = lower.match(/\b(?:remind me|mimi dila(?:na|do)?)\b/);
   if (rem) {
     let due: DateTime | null = null;
     let rest = t;
@@ -33,7 +33,7 @@ export function fallbackParse(input: string, now: DateTime): LLMResponse | null 
       rest = t.replace(new RegExp(abs[0], "i"), "");
     }
     const what = clean(
-      rest.replace(/\b(please|remind me|yaad dila(?:na|do)?)\b/gi, "").replace(/^\s*(to|ki|ka)\s+/i, "").replace(/\s+to\s*$/i, ""),
+      rest.replace(/\b(please|remind me|mimi dila(?:na|do)?)\b/gi, "").replace(/^\s*(to|ki|ka)\s+/i, "").replace(/\s+to\s*$/i, ""),
     );
     if (!due || !what) {
       return { reply: "Of course. What should I remind you about, and when?", action: { action: "unknown" } };
