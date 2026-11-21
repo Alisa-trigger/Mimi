@@ -1,0 +1,18 @@
+import { NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { runTick } from "@/lib/reminders/tick";
+
+function authorized(request: Request) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return false;
+  const given = request.headers.get("authorization") ?? "";
+  const expected = `Bearer ${secret}`;
+  return given.length === expected.length && timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+}
+
+export async function POST(request: Request) {
+  if (!authorized(request)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  return NextResponse.json(await runTick());
+}
+// Allow GET too so you can trigger it manually while testing (still needs the secret).
+export const GET = POST;

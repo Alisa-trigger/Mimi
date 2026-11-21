@@ -1,26 +1,101 @@
 @import "tailwindcss";
 
+/* ── Yaad design tokens ──────────────────────────────────────────
+   Calm & gentle: cream, muted sage, soft blue, warm sand.
+   Text/background pairs below meet WCAG AA (>= 4.5:1). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #faf6ee;
+  --surface: #fffdf8;
+  --surface-2: #f2ebdc;
+  --border: #e4dcc9;
+  --text: #2f332e;
+  --text-muted: #5f645b;
+  --primary: #3f6b4e;        /* sage, deep enough for white text */
+  --primary-fg: #ffffff;
+  --primary-soft: #e1ece3;
+  --secondary: #4f7aa3;      /* soft blue */
+  --secondary-soft: #e0eaf3;
+  --accent: #b98a4a;         /* warm sand */
+  --accent-soft: #f3e6cf;
+  --danger: #a4493d;
+  --focus: #4f7aa3;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #262421;           /* warm charcoal, not pure black */
+    --surface: #302d29;
+    --surface-2: #3a3631;
+    --border: #48433c;
+    --text: #efe9de;
+    --text-muted: #b9b2a5;
+    --primary: #8fc09c;
+    --primary-fg: #1f2a22;
+    --primary-soft: #2f3d33;
+    --secondary: #8fb2d3;
+    --secondary-soft: #2c3745;
+    --accent: #d9b27a;
+    --accent-soft: #433a2b;
+    --danger: #e08b7e;
+    --focus: #8fb2d3;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-nunito), var(--font-inter), system-ui, sans-serif;
+  --radius-card: 1.25rem;
+}
+
+html {
+  font-size: 17.5px; /* memory aid: large, readable base type */
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+/* Slow, subtle motion only; none if the user asks for less. */
+.fade-in { animation: fade-in 600ms ease-out both; }
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
