@@ -14,14 +14,23 @@ type WaMessage = {
   audio?: { id?: string };
   location?: { latitude?: number; longitude?: number; name?: string };
 };
+type WaStatus = { id: string; status: string; errors?: { code?: number }[] };
 export type WaPayload = {
-  entry?: { changes?: { value?: { messages?: WaMessage[] } }[] }[];
+  entry?: { changes?: { value?: { messages?: WaMessage[]; statuses?: WaStatus[] } }[] }[];
 };
 
 const NOT_LINKED =
   "Hi 🌿 I don't know this number yet. Open the app → Settings → WhatsApp, get a code, and send it here as: link 123456";
 
 export async function processWebhook(payload: WaPayload) {
+  // Delivery reports for messages WE sent (sent / delivered / read / failed + Meta error code).
+  // Recorded compactly in whatsapp_seen so we can see why a message did not reach the phone.
+  const statuses = (payload.entry ?? []).flatMap((e) => (e.changes ?? []).flatMap((c) => c.value?.statuses ?? []));
+  for (const s of statuses) {
+    const code = s.errors?.[0]?.code;
+    await createAdminClient().from("whatsapp_seen").insert({ id: `st:${s.status}${code ? `:${code}` : ""}:${s.id.slice(-14)}` });
+  }
+
   const msgs = (payload.entry ?? []).flatMap((e) => (e.changes ?? []).flatMap((c) => c.value?.messages ?? []));
   for (const m of msgs) {
     try {
