@@ -35,7 +35,7 @@ export function QuickAsk() {
       <form onSubmit={(e) => { e.preventDefault(); void send(text); }} className="flex items-center gap-2">
         <label htmlFor="quick" className="sr-only">Talk to Yaad</label>
         <Input id="quick" value={text} onChange={(e) => setText(e.target.value)} placeholder="Talk to Yaad…" maxLength={1500} autoComplete="off" />
-        <VoiceButton onText={(t) => void send(t)} onError={setReply} />
+        <VoiceButton value={text} onChange={setText} onError={setReply} />
         <Button type="submit" disabled={busy || !text.trim()} className="px-5">Send</Button>
       </form>
       {reply && <p role="status" className="mt-3 whitespace-pre-wrap rounded-2xl bg-primary-soft px-4 py-3">{reply}</p>}

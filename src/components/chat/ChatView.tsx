@@ -89,7 +89,7 @@ export function ChatView() {
       >
         <label htmlFor="msg" className="sr-only">Message Yaad</label>
         <Input id="msg" value={text} onChange={(e) => setText(e.target.value)} placeholder="Type or speak…" maxLength={1500} autoComplete="off" />
-        <VoiceButton onText={(t) => void send(t)} onError={sysNote} />
+        <VoiceButton value={text} onChange={setText} onError={sysNote} />
         <Button type="submit" disabled={busy || !text.trim()} className="px-5">Send</Button>
       </form>
     </div>
