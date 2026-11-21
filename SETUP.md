@@ -72,3 +72,36 @@ npm run tick     # terminal 2: stands in for the production scheduler
 7. In the app: Settings → **Link WhatsApp**, then send `link 123456` from WhatsApp.
 
 Replies are free inside the 24h window. Yaad never *starts* WhatsApp messages (that needs paid templates).
+
+---
+
+# Phase 5-8 setup
+
+## Run migration 0004
+SQL Editor: run `supabase/migrations/0004_phases5to8.sql` (Google calendar flag, check-in prompts, alert confirmation state).
+
+## Google Tasks + Calendar sync
+Your Google Cloud project (same one used for sign-in):
+1. **APIs & Services → Library**: enable **Google Tasks API** and **Google Calendar API**.
+2. **Credentials → your OAuth client → Authorized redirect URIs**: add
+   `http://localhost:3000/api/google/callback` (and `https://YOUR-APP.vercel.app/api/google/callback` after deploying).
+3. **OAuth consent screen → Data access / Scopes**: add `.../auth/tasks` and `.../auth/calendar.events`.
+   While the app is in *Testing*, add yourself under **Test users**. Google shows an "unverified app" warning; click Advanced → Continue.
+   (Testing-mode refresh tokens expire after 7 days. Publish the app, or just reconnect, to avoid that.)
+4. Copy the Client ID / Secret into `.env.local` (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`), restart `npm run dev`.
+5. Settings → **Connect Google**. New reminders then appear in Google Tasks (and Calendar if you tick it); marking one done in Yaad completes it in Tasks.
+
+## Email alerts for trusted contacts (Resend, free)
+1. https://resend.com → API Keys → create → `RESEND_API_KEY`.
+2. **Free-tier limit:** without a verified domain you can only send to *your own Resend account email*. To email real contacts, verify a domain (needs a domain you own) and set `RESEND_FROM`.
+   For testing, add yourself as the trusted contact using your Resend account email.
+3. SMS/WhatsApp alerts are intentionally not built: they cost money.
+
+## Test the check-ins
+Check-ins arrive at 10:00 and 20:00 (your timezone; change in Settings). To test now, set a check-in time 2 minutes from now in Settings, keep `npm run tick` running, and watch for the notification, an assistant message in Chat, and a card on the Check-ins page. Replying `3` in chat records a mood.
+
+## Tests
+```bash
+npm test                                   # 87 offline tests
+LIVE_LLM=1 npx vitest run tests/intent.live.test.ts   # ~4 min, uses free Groq quota (8k tokens/min)
+```

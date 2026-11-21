@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { APP_NAME } from "@/config/app";
 import { sendPush } from "@/lib/push/send";
 import { nextOccurrence } from "./schedule";
+import { pushReminderToGoogle } from "@/lib/google/sync";
 
 /**
  * Called every minute by pg_cron (-> /api/cron/tick).
@@ -85,6 +86,7 @@ export async function runTick(now = new Date()) {
           .update({ due_at: next.toISOString(), status: "pending", last_notified_at: null, renotified_at: null })
           .eq("id", r.id);
         stats.advanced++;
+        await pushReminderToGoogle(r.id, db);
       }
     }
   }

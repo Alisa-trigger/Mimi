@@ -4,6 +4,8 @@ import { DateTime } from "luxon";
 import { getUserId } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseRRule } from "@/lib/reminders/schedule";
+import { background } from "@/lib/background";
+import { pushReminderToGoogle } from "@/lib/google/sync";
 
 const Body = z.object({
   text: z.string().trim().min(1).max(300),
@@ -26,13 +28,14 @@ export async function POST(request: Request) {
 
   const supabase = await createClient();
   const { data: profile } = await supabase.from("users").select("timezone").eq("id", userId).maybeSingle();
-  const { error } = await supabase.from("reminders").insert({
+  const { data: created, error } = await supabase.from("reminders").insert({
     user_id: userId,
     text: parsed.data.text,
     due_at: due.toUTC().toISO(),
     rrule: parsed.data.rrule ?? null,
     timezone: profile?.timezone ?? "Asia/Karachi",
     status: "pending",
-  });
+  }).select("id").single();
+  if (created) background(() => pushReminderToGoogle(created.id));
   return error ? NextResponse.json({ error: "server" }, { status: 500 }) : NextResponse.json({ ok: true });
 }

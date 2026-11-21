@@ -7,6 +7,10 @@ import { executeAction } from "./execute";
 import { fallbackParse } from "./fallback";
 import { defaultLLM, type LLMProvider } from "./llm";
 import { buildSystemPrompt } from "./prompt";
+import { alertContacts, loadAlertConfig } from "@/lib/alerts/send";
+import { eligibleContacts, matchExplicitHelp, NO_RE, YES_RE } from "@/lib/alerts/rules";
+import { clearPendingAlert, hasLivePending, resolvePendingAlert } from "@/lib/alerts/pending";
+import { recordCheckin } from "@/lib/checkins/record";
 import { LLMResponseSchema, type ChatMsg, type LLMResponse, type Source } from "./types";
 
 const MAX_MESSAGES_PER_HOUR = 60; // protects the free LLM tier
@@ -48,7 +52,19 @@ export async function handleMessage(
 
   // 1) Crisis path: hard-coded, before any LLM call. (Phase 7 adds trusted-contact alert here.)
   if (isCrisis(text)) {
-    const reply = crisisReply();
+    let reply = crisisReply();
+    // If (and only if) the user opted in to trusted contacts, tell them. Tell the user honestly too.
+    try {
+      const cfg = await loadAlertConfig(db, userId);
+      const targets = eligibleContacts("crisis", {}, cfg.contacts, cfg.rules);
+      if (targets.length) {
+        const { sent } = await alertContacts(db, userId, cfg.userName, "crisis", targets);
+        if (sent.length) reply += `
+I've also let ${sent.join(" and ")} know, so you're not alone 💛`;
+      }
+    } catch (e) {
+      console.error("Crisis alert failed:", e instanceof Error ? e.message : "unknown");
+    }
     await save("user", text);
     await save("assistant", reply);
     return { reply };
@@ -67,9 +83,49 @@ export async function handleMessage(
   }
 
   // 3) Context.
-  const { data: profile } = await db.from("users").select("timezone").eq("id", userId).maybeSingle();
+  const { data: profile } = await db
+    .from("users")
+    .select("timezone, pending_alert_reason, pending_alert_at")
+    .eq("id", userId)
+    .maybeSingle();
   const timezone = profile?.timezone || DEFAULT_TIMEZONE;
   const now = (opts.now ?? DateTime.now()).setZone(timezone);
+
+  // 3a) Deterministic, rule-based paths (never the LLM): alert confirmation, explicit help, check-in numbers.
+  const quick = async (reply: string) => {
+    await save("user", text);
+    await save("assistant", reply);
+    return { reply };
+  };
+
+  if (hasLivePending(profile)) {
+    if (YES_RE.test(text)) return quick(await resolvePendingAlert(db, userId, true));
+    if (NO_RE.test(text)) return quick(await resolvePendingAlert(db, userId, false));
+    await clearPendingAlert(db, userId); // they moved on; the question lapses
+  }
+
+  const cfg = await loadAlertConfig(db, userId);
+  const helpContact = matchExplicitHelp(text, cfg.contacts);
+  if (helpContact) {
+    const targets = eligibleContacts("explicit", {}, cfg.contacts, cfg.rules).filter((c) => c.id === helpContact.id);
+    if (!targets.length) {
+      return quick("I can only tell someone if you've switched that on in Settings → Trusted contacts. Want to do that? 🌿");
+    }
+    const { sent } = await alertContacts(db, userId, cfg.userName, "explicit", targets);
+    return quick(sent.length ? `I've let ${helpContact.name} know you need help 💛` : `I couldn't reach ${helpContact.name}. Please contact them directly. I'm here 💛`);
+  }
+
+  const moodMatch = text.match(/^\s*([1-5])\s*(?:\/\s*5)?\s*[.!]?\s*$/);
+  if (moodMatch) {
+    const { data: open } = await db
+      .from("checkin_prompts")
+      .select("id")
+      .eq("user_id", userId)
+      .is("responded_at", null)
+      .gte("sent_at", new Date(Date.now() - 6 * 3600_000).toISOString())
+      .limit(1);
+    if (open?.length) return quick((await recordCheckin(db, userId, Number(moodMatch[1]))).reply);
+  }
 
   const [{ data: lists }, { data: reminders }, { data: history }] = await Promise.all([
     db.from("lists").select("name").eq("user_id", userId),

@@ -4,8 +4,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Action } from "./types";
 import type { LLMProvider } from "./llm";
 import { RECALL_PROMPT } from "./prompt";
+import { recordCheckin } from "@/lib/checkins/record";
 import { parseRRule } from "@/lib/reminders/schedule";
-import { cancelReminder, findReminder, snoozeReminder } from "@/lib/reminders/actions";
+import { cancelReminder, findReminder, snoozeReminder, syncReminderToGoogle } from "@/lib/reminders/actions";
 
 export type ExecCtx = {
   db: SupabaseClient;
@@ -149,15 +150,20 @@ export async function executeAction(c: ExecCtx, a: Action, llmReply: string): Pr
         if (!parsed) return "I didn't quite get how often to repeat that. Daily, weekly, or something else?";
         rrule = a.repeat_rule.replace(/^RRULE:/i, "").trim();
       }
-      const { error } = await c.db.from("reminders").insert({
-        user_id: c.userId,
-        text: a.text.trim(),
-        due_at: dueDate.toISOString(),
-        rrule,
-        timezone: c.timezone,
-        status: "pending",
-      });
-      if (error) return "Hmm, I couldn't save that reminder. Could you try once more?";
+      const { data: created, error } = await c.db
+        .from("reminders")
+        .insert({
+          user_id: c.userId,
+          text: a.text.trim(),
+          due_at: dueDate.toISOString(),
+          rrule,
+          timezone: c.timezone,
+          status: "pending",
+        })
+        .select("id")
+        .single();
+      if (error || !created) return "Hmm, I couldn't save that reminder. Could you try once more?";
+      syncReminderToGoogle(c.db, created.id);
       return `${llmReply} (${fmt(dueDate.toISOString(), c.timezone)})`;
     }
 
@@ -210,8 +216,8 @@ export async function executeAction(c: ExecCtx, a: Action, llmReply: string): Pr
       return recall(c, a.query, llmReply);
 
     case "checkin_response": {
-      await c.db.from("checkins").insert({ user_id: c.userId, mood: a.mood, text: a.text ?? null });
-      return llmReply;
+      const r = await recordCheckin(c.db, c.userId, a.mood, a.text);
+      return r.ask ? r.reply : llmReply;
     }
 
     case "small_talk":
