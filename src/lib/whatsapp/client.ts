@@ -15,7 +15,11 @@ export async function sendWhatsAppText(to: string, body: string): Promise<boolea
     body: JSON.stringify({ messaging_product: "whatsapp", to, type: "text", text: { body: body.slice(0, 3800) } }),
     signal: AbortSignal.timeout(10000),
   });
-  if (!res.ok) console.error("WhatsApp send failed:", res.status);
+  if (!res.ok) {
+    // Meta's error code explains it (e.g. 131030 = recipient not in the allowed test list). No user content here.
+    const e = (await res.json().catch(() => null))?.error as { code?: number; message?: string } | undefined;
+    console.error("WhatsApp send failed:", res.status, e?.code ?? "", e?.message?.slice(0, 160) ?? "");
+  }
   return res.ok;
 }
 
