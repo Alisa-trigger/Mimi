@@ -1,4 +1,5 @@
 import "server-only";
+import { safeError } from "@/lib/safeError";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendWhatsAppTemplate, sendWhatsAppText } from "./client";
 
@@ -26,7 +27,7 @@ export async function sendWhatsAppIfInWindow(db: SupabaseClient, userId: string,
     if (inWindow && (await sendWhatsAppText(integ.whatsapp_number, body))) return true;
     return await sendWhatsAppTemplate(integ.whatsapp_number, body);
   } catch (e) {
-    console.error("WhatsApp send failed:", e instanceof Error ? e.message : "unknown");
+    console.error("WhatsApp send failed:", safeError(e));
     return false;
   }
 }

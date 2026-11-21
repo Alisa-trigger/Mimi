@@ -1,4 +1,5 @@
 import "server-only";
+import { safeError } from "@/lib/safeError";
 import { DateTime } from "luxon";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DEFAULT_TIMEZONE } from "@/config/app";
@@ -63,7 +64,7 @@ export async function handleMessage(
 I've also let ${sent.join(" and ")} know, so you're not alone 💛`;
       }
     } catch (e) {
-      console.error("Crisis alert failed:", e instanceof Error ? e.message : "unknown");
+      console.error("Crisis alert failed:", safeError(e));
     }
     await save("user", text);
     await save("assistant", reply);
@@ -153,7 +154,7 @@ I've also let ${sent.join(" and ")} know, so you're not alone 💛`;
   try {
     result = parseModelOutput(await llm.chat(messages, { json: true }));
   } catch (e) {
-    console.error("LLM failed:", e instanceof Error ? e.message : "unknown"); // never log message content
+    console.error("LLM failed:", safeError(e)); // never log message content
   }
   result ??= fallbackParse(text, now);
 
@@ -164,7 +165,7 @@ I've also let ${sent.join(" and ")} know, so you're not alone 💛`;
     try {
       reply = await executeAction({ db, userId, timezone, now, llm }, result.action, result.reply);
     } catch (e) {
-      console.error("Action failed:", e instanceof Error ? e.message : "unknown");
+      console.error("Action failed:", safeError(e));
       reply = "Hmm, something went wrong on my side. Could you try once more?";
     }
   }

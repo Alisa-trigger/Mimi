@@ -12,7 +12,8 @@ export async function GET(request: Request) {
   }
 
   const info = (k: string) => ({ set: !!process.env[k], length: (process.env[k] ?? "").length });
-  const token = process.env.WHATSAPP_TOKEN ?? "";
+  const raw = process.env.WHATSAPP_TOKEN ?? "";
+  const token = raw.replace(/s+/g, "").replace(/^['"]+|['"]+$/g, "");
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID ?? "";
 
   let meta: unknown = "skipped (token or phone number id missing)";
@@ -33,7 +34,7 @@ export async function GET(request: Request) {
 
   return NextResponse.json({
     env: {
-      WHATSAPP_TOKEN: info("WHATSAPP_TOKEN"),
+      WHATSAPP_TOKEN: { ...info("WHATSAPP_TOKEN"), cleanedLength: token.length, hadStrayChars: raw.length !== token.length },
       WHATSAPP_PHONE_NUMBER_ID: { ...info("WHATSAPP_PHONE_NUMBER_ID"), value: phoneId }, // an id, not a secret
       WHATSAPP_VERIFY_TOKEN: info("WHATSAPP_VERIFY_TOKEN"),
       WHATSAPP_APP_SECRET: info("WHATSAPP_APP_SECRET"),

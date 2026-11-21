@@ -1,4 +1,5 @@
 import "server-only";
+import { safeError } from "@/lib/safeError";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { handleMessage } from "@/lib/brain";
 import { transcribe } from "@/lib/transcribe";
@@ -26,7 +27,8 @@ export async function processWebhook(payload: WaPayload) {
     try {
       await processOne(m);
     } catch (e) {
-      console.error("WhatsApp message failed:", e instanceof Error ? e.message : "unknown");
+      // Log only the error TYPE: messages can echo request headers (i.e. secrets).
+      console.error("WhatsApp message failed:", safeError(e));
     }
   }
 }

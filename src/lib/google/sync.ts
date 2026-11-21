@@ -1,4 +1,5 @@
 import "server-only";
+import { safeError } from "@/lib/safeError";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAccessToken, gfetch } from "./client";
@@ -78,6 +79,6 @@ export async function pushReminderToGoogle(reminderId: string, db: SupabaseClien
 
     if (Object.keys(patch).length) await db.from("reminders").update(patch).eq("id", r.id);
   } catch (e) {
-    console.error("Google sync failed:", e instanceof Error ? e.message : "unknown");
+    console.error("Google sync failed:", safeError(e));
   }
 }
