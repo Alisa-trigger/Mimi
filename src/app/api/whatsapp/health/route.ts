@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
+import { fingerprint, getSecret } from "@/lib/secrets";
 
 // Diagnostic: reports whether WhatsApp config is present and accepted by Meta.
 // Protected by CRON_SECRET. Never returns secret values (only set/length).
@@ -13,7 +14,8 @@ export async function GET(request: Request) {
 
   const info = (k: string) => ({ set: !!process.env[k], length: (process.env[k] ?? "").length });
   const raw = process.env.WHATSAPP_TOKEN ?? "";
-  const token = raw.replace(/s+/g, "").replace(/^['"]+|['"]+$/g, "");
+  const resolved = await getSecret("WHATSAPP_TOKEN"); // what the bot really uses
+  const token = resolved.value;
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID ?? "";
 
   let meta: unknown = "skipped (token or phone number id missing)";
@@ -33,9 +35,10 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.json({
+    encryptionKeyFingerprint: fingerprint(process.env.TOKEN_ENCRYPTION_KEY ?? ""),
     deployment: (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7),
     env: {
-      WHATSAPP_TOKEN: { ...info("WHATSAPP_TOKEN"), cleanedLength: token.length, tail: token.slice(-4), hadStrayChars: raw.length !== token.length },
+      WHATSAPP_TOKEN: { ...info("WHATSAPP_TOKEN"), cleanedLength: token.length, tail: token.slice(-4), hadStrayChars: raw.replace(/s+/g, "").replace(/^['"]+|['"]+$/g, "").length !== raw.length, usedSource: resolved.source },
       WHATSAPP_PHONE_NUMBER_ID: { ...info("WHATSAPP_PHONE_NUMBER_ID"), value: phoneId }, // an id, not a secret
       WHATSAPP_VERIFY_TOKEN: info("WHATSAPP_VERIFY_TOKEN"),
       WHATSAPP_APP_SECRET: info("WHATSAPP_APP_SECRET"),

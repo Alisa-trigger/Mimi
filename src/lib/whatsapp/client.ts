@@ -1,11 +1,10 @@
 import "server-only";
+import { getSecret } from "@/lib/secrets";
 
 const GRAPH = "https://graph.facebook.com/v21.0";
 
-/** Env values pasted into dashboards often carry stray quotes/whitespace/newlines, which break HTTP headers. */
-const clean = (v?: string) => (v ?? "").replace(/s+/g, "").replace(/^['"]+|['"]+$/g, "");
-const token = () => clean(process.env.WHATSAPP_TOKEN);
-const phoneId = () => clean(process.env.WHATSAPP_PHONE_NUMBER_ID);
+const token = async () => (await getSecret("WHATSAPP_TOKEN")).value;
+const phoneId = async () => (await getSecret("WHATSAPP_PHONE_NUMBER_ID")).value;
 
 /**
  * 24-HOUR WINDOW RULE (important, and why reminders do NOT go through WhatsApp):
@@ -14,9 +13,9 @@ const phoneId = () => clean(process.env.WHATSAPP_PHONE_NUMBER_ID);
  * PAID template. So WhatsApp here is conversation only; time-based reminders use web push.
  */
 export async function sendWhatsAppText(to: string, body: string): Promise<boolean> {
-  const res = await fetch(`${GRAPH}/${phoneId()}/messages`, {
+  const res = await fetch(`${GRAPH}/${await phoneId()}/messages`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${await token()}`, "Content-Type": "application/json" },
     body: JSON.stringify({ messaging_product: "whatsapp", to, type: "text", text: { body: body.slice(0, 3800) } }),
     signal: AbortSignal.timeout(10000),
   });
@@ -30,7 +29,7 @@ export async function sendWhatsAppText(to: string, body: string): Promise<boolea
 
 /** Voice notes: media id -> temporary URL -> bytes (both calls need the token). */
 export async function downloadMedia(mediaId: string): Promise<Blob | null> {
-  const auth = { Authorization: `Bearer ${token()}` };
+  const auth = { Authorization: `Bearer ${await token()}` };
   const meta = await fetch(`${GRAPH}/${mediaId}`, { headers: auth, signal: AbortSignal.timeout(10000) });
   if (!meta.ok) return null;
   const { url, mime_type } = (await meta.json()) as { url?: string; mime_type?: string };
@@ -50,9 +49,9 @@ export const TEMPLATE_LANG = process.env.WHATSAPP_TEMPLATE_LANG || "en";
  */
 export async function sendWhatsAppTemplate(to: string, text: string): Promise<boolean> {
   const param = text.replace(/\s*[\r\n\t]+\s*/g, " · ").replace(/ {4,}/g, "   ").slice(0, 900);
-  const res = await fetch(`${GRAPH}/${phoneId()}/messages`, {
+  const res = await fetch(`${GRAPH}/${await phoneId()}/messages`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${await token()}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       messaging_product: "whatsapp",
       to,
