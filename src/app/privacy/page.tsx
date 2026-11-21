@@ -3,8 +3,7 @@ import { APP_NAME } from "@/config/app";
 
 export const metadata = { title: "Privacy Policy" };
 
-// TODO: replace with your real contact address before publishing.
-const CONTACT = "[add your contact email here]";
+const CONTACT = "firstyearclassics11@gmail.com";
 
 export default function Privacy() {
   return (

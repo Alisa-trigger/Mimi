@@ -3,7 +3,7 @@ import { APP_NAME } from "@/config/app";
 
 export const metadata = { title: "Terms of Service" };
 
-const CONTACT = "[add your contact email here]";
+const CONTACT = "firstyearclassics11@gmail.com";
 
 export default function Terms() {
   return (
