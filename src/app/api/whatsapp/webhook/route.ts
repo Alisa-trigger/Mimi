@@ -17,6 +17,7 @@ export async function POST(request: Request) {
   const secret = process.env.WHATSAPP_APP_SECRET;
   // No secret configured => refuse everything rather than trust unsigned traffic.
   if (!secret || !verifySignature(raw, request.headers.get("x-hub-signature-256"), secret)) {
+    console.error("WhatsApp webhook rejected:", !secret ? "WHATSAPP_APP_SECRET not set" : "signature mismatch (wrong app secret?)");
     return NextResponse.json({ error: "bad_signature" }, { status: 401 });
   }
   let payload: WaPayload;
