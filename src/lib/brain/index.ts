@@ -17,7 +17,12 @@ export function parseModelOutput(raw: string): LLMResponse | null {
   const end = raw.lastIndexOf("}");
   if (start < 0 || end <= start) return null;
   try {
-    const parsed = LLMResponseSchema.safeParse(JSON.parse(raw.slice(start, end + 1)));
+    const obj = JSON.parse(raw.slice(start, end + 1));
+    // Models often emit "" or null for unused fields; treat those as absent.
+    if (obj && typeof obj.action === "object" && obj.action) {
+      for (const k of Object.keys(obj.action)) if (obj.action[k] === "") delete obj.action[k];
+    }
+    const parsed = LLMResponseSchema.safeParse(obj);
     return parsed.success ? parsed.data : null;
   } catch {
     return null;

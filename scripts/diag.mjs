@@ -1,0 +1,11 @@
+import { readFileSync } from "node:fs";
+import { createClient } from "@supabase/supabase-js";
+const env = Object.fromEntries(readFileSync(".env.local","utf8").split(/\r?\n/).filter(l=>l.includes("=")&&!l.startsWith("#")).map(l=>[l.slice(0,l.indexOf("=")).trim(),l.slice(l.indexOf("=")+1).trim()]));
+const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+const subs = await db.from("push_subscriptions").select("id, endpoint, created_at");
+console.log("push subscriptions:", subs.error?.message ?? subs.data.length, subs.data?.map(s=>new URL(s.endpoint).host));
+const rem = await db.from("reminders").select("text,status,due_at,last_notified_at,renotified_at").order("created_at",{ascending:false}).limit(5);
+console.log("recent reminders:", rem.error?.message ?? rem.data);
+const msg = await db.from("messages").select("role,created_at").order("created_at",{ascending:false}).limit(4);
+console.log("recent messages:", msg.error?.message ?? msg.data.length);
+console.log("groq key set:", !!env.GROQ_API_KEY, "| vapid set:", !!env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && !!env.VAPID_PRIVATE_KEY);

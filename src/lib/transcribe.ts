@@ -32,6 +32,7 @@ export async function transcribe(audio: Blob, filename = "voice.webm"): Promise<
   const avg = segs.length ? segs.reduce((s, x) => s + (x.avg_logprob ?? 0), 0) / segs.length : 0;
   const noSpeech = segs.length ? Math.max(...segs.map((x) => x.no_speech_prob ?? 0)) : 0;
 
-  const lowConfidence = text.length < 2 || avg < -1.0 || noSpeech > 0.8;
+  // Whisper's own rule: silence = high no_speech AND low logprob. Roman Urdu scores lower, so stay lenient.
+  const lowConfidence = text.length < 2 || (noSpeech > 0.6 && avg < -1.0) || avg < -1.8;
   return { text, ok: !lowConfidence };
 }

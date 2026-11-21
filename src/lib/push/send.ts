@@ -13,13 +13,15 @@ function configure() {
   return true;
 }
 
+export type PushResult = { delivered: number; failed: string[] };
 export type PushPayload = { title: string; body: string; reminderId?: string; url?: string };
 
-/** Sends to all of a user's devices. Prunes dead subscriptions. Returns #delivered. */
-export async function sendPush(db: SupabaseClient, userId: string, payload: PushPayload): Promise<number> {
-  if (!configure()) return 0;
+/** Sends to all of a user's devices. Prunes dead subscriptions. Returns delivered count + failure codes. */
+export async function sendPush(db: SupabaseClient, userId: string, payload: PushPayload): Promise<PushResult> {
+  if (!configure()) return { delivered: 0, failed: ["vapid_not_configured"] };
   const { data: subs } = await db.from("push_subscriptions").select("id, endpoint, keys").eq("user_id", userId);
   let delivered = 0;
+  const failed: string[] = [];
   await Promise.all(
     (subs ?? []).map(async (s) => {
       try {
@@ -31,9 +33,11 @@ export async function sendPush(db: SupabaseClient, userId: string, payload: Push
         delivered++;
       } catch (e) {
         const code = (e as { statusCode?: number }).statusCode;
+        failed.push(String(code ?? "network"));
+        console.error("push failed:", code ?? "network");
         if (code === 404 || code === 410) await db.from("push_subscriptions").delete().eq("id", s.id);
       }
     }),
   );
-  return delivered;
+  return { delivered, failed };
 }

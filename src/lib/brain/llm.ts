@@ -8,7 +8,7 @@ export interface LLMProvider {
 export class GroqProvider implements LLMProvider {
   constructor(
     private apiKey = process.env.GROQ_API_KEY,
-    private model = "llama-3.3-70b-versatile",
+    private model = process.env.GROQ_MODEL || "openai/gpt-oss-120b",
   ) {}
 
   async chat(messages: ChatMsg[], opts: { json?: boolean; maxTokens?: number } = {}) {
@@ -20,7 +20,9 @@ export class GroqProvider implements LLMProvider {
         model: this.model,
         messages,
         temperature: 0.2,
-        max_tokens: opts.maxTokens ?? 500,
+        // gpt-oss is a reasoning model: keep reasoning short (speed) and leave room for the answer.
+        reasoning_effort: "low",
+        max_completion_tokens: (opts.maxTokens ?? 500) + 600,
         ...(opts.json ? { response_format: { type: "json_object" } } : {}),
       }),
       signal: AbortSignal.timeout(9000),

@@ -12,7 +12,7 @@ import { nextOccurrence } from "./schedule";
 export async function runTick(now = new Date()) {
   const db = createAdminClient();
   const nowIso = now.toISOString();
-  const stats = { sent: 0, renotified: 0, advanced: 0 };
+  const stats = { sent: 0, delivered: 0, renotified: 0, advanced: 0 };
 
   // 1) Due reminders. Claim atomically (pending -> sent) so overlapping ticks never double-send.
   const { data: due } = await db
@@ -31,13 +31,14 @@ export async function runTick(now = new Date()) {
       .select("id, user_id, text")
       .maybeSingle();
     if (!claimed) continue;
-    await sendPush(db, claimed.user_id, {
+    const res = await sendPush(db, claimed.user_id, {
       title: APP_NAME,
       body: `Just a gentle nudge: ${claimed.text}`,
       reminderId: claimed.id,
       url: "/reminders",
     });
     stats.sent++;
+    stats.delivered += res.delivered;
   }
 
   // 2) One re-nudge for unacknowledged reminders.

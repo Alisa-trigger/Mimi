@@ -19,6 +19,19 @@ type State = "loading" | "unsupported" | "needs-install" | "off" | "on" | "denie
 export function PushToggle({ onChange }: { onChange?: (on: boolean) => void }) {
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
+  const [testMsg, setTestMsg] = useState("");
+
+  async function sendTest() {
+    setTestMsg("Sending…");
+    const res = await fetch("/api/push/test", { method: "POST" });
+    const d = await res.json().catch(() => null);
+    if (!res.ok || !d) return setTestMsg("Couldn't reach the server.");
+    setTestMsg(
+      d.delivered > 0
+        ? "Sent. If you see nothing, check Windows/phone notification settings (Focus Assist / Do Not Disturb) and that Chrome is allowed to show notifications."
+        : `Not delivered (${d.failed.join(", ") || "no device"}). Turn notifications off and on again.`,
+    );
+  }
 
   useEffect(() => {
     (async () => {
@@ -84,9 +97,13 @@ export function PushToggle({ onChange }: { onChange?: (on: boolean) => void }) {
   if (state === "unsupported") return <p className="text-muted">This browser can&apos;t show notifications. Try Chrome or Safari (installed).</p>;
   if (state === "denied") return <p className="text-muted">Notifications are blocked. Allow them for Yaad in your browser or phone settings, then come back.</p>;
   return state === "on" ? (
-    <div className="flex items-center justify-between gap-3">
-      <p>Notifications are on ✓</p>
-      <Button variant="ghost" onClick={disable} disabled={busy}>Turn off</Button>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <p>Notifications are on ✓</p>
+        <Button variant="ghost" onClick={disable} disabled={busy}>Turn off</Button>
+      </div>
+      <Button variant="secondary" onClick={sendTest} disabled={busy}>Send test notification</Button>
+      {testMsg && <p role="status" className="text-sm text-muted">{testMsg}</p>}
     </div>
   ) : (
     <Button onClick={enable} disabled={busy}>Turn on notifications</Button>

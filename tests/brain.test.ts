@@ -63,5 +63,9 @@ describe("LLM output validation (the model never writes to the DB directly)", ()
     ["snooze absurd", { reply: "x", action: { action: "snooze_reminder", minutes: 99999 } }],
     ["no reply", { action: { action: "small_talk" } }],
   ])("rejects: %s", (_n, o) => expect(ok(o)).toBeNull());
+  it("treats empty-string fields as absent", () => {
+    const r = ok({ reply: "Here", action: { action: "get_list", list: "", item: "", text: "" } });
+    expect(r).not.toBeNull();
+  });
   it("rejects non-JSON", () => expect(parseModelOutput("hello there")).toBeNull());
 });
