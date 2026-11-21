@@ -13,3 +13,6 @@ export async function POST(request: Request) {
   const { reply } = await handleMessage(userId, text, "pwa");
   return NextResponse.json({ reply });
 }
+
+// Vercel Hobby defaults to 10s; allow up to 30s (LLM / Whisper / batch work).
+export const maxDuration = 30;

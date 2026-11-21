@@ -29,3 +29,6 @@ export async function POST(request: Request) {
   after(() => processWebhook(payload));
   return NextResponse.json({ ok: true });
 }
+
+// Vercel Hobby defaults to 10s; allow up to 30s (LLM / Whisper / batch work).
+export const maxDuration = 30;

@@ -20,3 +20,6 @@ export async function POST(request: Request) {
 }
 // Allow GET too so you can trigger it manually while testing (still needs the secret).
 export const GET = POST;
+
+// Vercel Hobby defaults to 10s; allow up to 30s (LLM / Whisper / batch work).
+export const maxDuration = 30;

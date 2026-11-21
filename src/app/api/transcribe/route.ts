@@ -20,3 +20,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "transcribe_failed" }, { status: 502 });
   }
 }
+
+// Vercel Hobby defaults to 10s; allow up to 30s (LLM / Whisper / batch work).
+export const maxDuration = 30;
