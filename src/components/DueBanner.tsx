@@ -43,9 +43,10 @@ export function DueBanner() {
 
   if (!due.length) return null;
   return (
-    <div role="alert" className="fixed inset-x-0 top-0 z-20 mx-auto max-w-2xl space-y-2 p-3">
+    <div role="alert" className="sticky top-0 z-30 border-b border-border bg-bg px-3 py-3">
+      <div className="mx-auto max-w-2xl space-y-2">
       {due.map((r) => (
-        <div key={r.id} className="rounded-3xl border border-border bg-accent-soft p-4 shadow-lg">
+        <div key={r.id} className="rounded-3xl border border-accent bg-surface p-4">
           <p className="text-sm text-muted">Just a gentle nudge</p>
           <p className="text-lg font-semibold">{r.text}</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -55,6 +56,7 @@ export function DueBanner() {
           </div>
         </div>
       ))}
+      </div>
     </div>
   );
 }
