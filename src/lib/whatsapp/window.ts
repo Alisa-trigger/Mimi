@@ -1,13 +1,14 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { sendWhatsAppText } from "./client";
+import { sendWhatsAppTemplate, sendWhatsAppText } from "./client";
 
 const WINDOW_MS = 23 * 3600_000; // 24h customer-service window, minus a safety margin
 
 /**
- * Sends a WhatsApp message ONLY if it is free: the user has linked WhatsApp AND messaged us
- * on WhatsApp within the last 23h. Outside the window Meta requires a paid template, so we
- * silently skip (push notifications still go out).
+ * WhatsApp is Mimi's primary channel. Delivery order:
+ *  1. Inside the 24h window (user messaged us recently): a normal free-form message.
+ *  2. Outside it: the pre-approved UTILITY template (Meta's only allowed way to start a chat).
+ * Returns false if the user has no linked number or both sends fail.
  */
 export async function sendWhatsAppIfInWindow(db: SupabaseClient, userId: string, body: string): Promise<boolean> {
   try {
@@ -21,10 +22,11 @@ export async function sendWhatsAppIfInWindow(db: SupabaseClient, userId: string,
       .eq("role", "user")
       .order("created_at", { ascending: false })
       .limit(1);
-    if (!last?.[0] || Date.now() - new Date(last[0].created_at).getTime() > WINDOW_MS) return false;
-    return await sendWhatsAppText(integ.whatsapp_number, body);
+    const inWindow = !!last?.[0] && Date.now() - new Date(last[0].created_at).getTime() < WINDOW_MS;
+    if (inWindow && (await sendWhatsAppText(integ.whatsapp_number, body))) return true;
+    return await sendWhatsAppTemplate(integ.whatsapp_number, body);
   } catch (e) {
-    console.error("WhatsApp window send failed:", e instanceof Error ? e.message : "unknown");
+    console.error("WhatsApp send failed:", e instanceof Error ? e.message : "unknown");
     return false;
   }
 }
