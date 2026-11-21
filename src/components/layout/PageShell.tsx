@@ -10,7 +10,7 @@ export function PageShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="fade-in mx-auto max-w-2xl px-4 pt-8 pb-28">
+    <main className="fade-in mx-auto max-w-2xl px-4 pt-8 pb-10">
       <header className="mb-6">
         <h1 className="text-3xl">{title}</h1>
         {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}

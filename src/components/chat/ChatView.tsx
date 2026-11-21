@@ -57,7 +57,7 @@ export function ChatView() {
   const sysNote = (content: string) => setMsgs((m) => [...m, { id: "s" + Date.now(), role: "assistant", content }]);
 
   return (
-    <div className="mx-auto flex h-dvh max-w-2xl flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
+    <div className="mx-auto flex h-dvh max-w-2xl flex-col pb-[env(safe-area-inset-bottom)]">
       <div className="flex-1 space-y-3 overflow-y-auto px-4 pt-6 pb-4" aria-live="polite">
         {loaded && msgs.length === 0 && (
           <div className="flex flex-col items-center gap-3 py-10 text-center text-muted">

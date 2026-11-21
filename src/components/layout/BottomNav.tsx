@@ -24,18 +24,18 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      className="fixed inset-y-0 left-0 z-10 flex w-[4.5rem] flex-col justify-center border-r border-border bg-surface/95 pl-[env(safe-area-inset-left)] backdrop-blur"
     >
-      <ul className="mx-auto flex max-w-2xl px-1">
+      <ul className="flex flex-col gap-1 px-1">
         {TABS.map((t) => {
           const active = pathname === t.href || pathname.startsWith(t.href + "/");
           return (
-            <li key={t.href} className="flex-1">
+            <li key={t.href}>
               <Link
                 href={t.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.66rem] font-semibold leading-tight ${
-                  active ? "text-primary" : "text-muted"
+                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-2xl text-[0.66rem] font-semibold leading-tight ${
+                  active ? "bg-primary-soft text-primary" : "text-muted hover:bg-surface-2"
                 }`}
               >
                 {icon(t.d)}
