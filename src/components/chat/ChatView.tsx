@@ -28,7 +28,9 @@ export function ChatView() {
       });
   }, []);
 
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs]);
 
   async function send(content: string) {
     const t = content.trim();
