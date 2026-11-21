@@ -22,4 +22,5 @@ const out = async (name, size, pad) =>
 await out("icon-192.png", 192, 40);
 await out("icon-512.png", 512, 40);
 await out("icon-maskable-512.png", 512, 90); // extra safe-zone padding
+await out("icon-1024.png", 1024, 80); // for Meta/app-store listings
 console.log("icons written");
