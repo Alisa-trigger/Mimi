@@ -33,8 +33,9 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.json({
+    deployment: (process.env.VERCEL_GIT_COMMIT_SHA ?? "local").slice(0, 7),
     env: {
-      WHATSAPP_TOKEN: { ...info("WHATSAPP_TOKEN"), cleanedLength: token.length, hadStrayChars: raw.length !== token.length },
+      WHATSAPP_TOKEN: { ...info("WHATSAPP_TOKEN"), cleanedLength: token.length, tail: token.slice(-4), hadStrayChars: raw.length !== token.length },
       WHATSAPP_PHONE_NUMBER_ID: { ...info("WHATSAPP_PHONE_NUMBER_ID"), value: phoneId }, // an id, not a secret
       WHATSAPP_VERIFY_TOKEN: info("WHATSAPP_VERIFY_TOKEN"),
       WHATSAPP_APP_SECRET: info("WHATSAPP_APP_SECRET"),
