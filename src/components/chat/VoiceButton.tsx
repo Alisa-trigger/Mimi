@@ -22,10 +22,8 @@ const getSR = (): SpeechRecCtor | null => {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 };
 
-const LANGS = [
-  { code: "en-IN", label: "EN", name: "English" },
-  { code: "ur-PK", label: "اردو", name: "Urdu" },
-] as const;
+// English only for now. Add more languages here later.
+const SPEECH_LANG = "en-IN";
 
 /**
  * Live dictation: words appear in the input bar as you speak (Web Speech API).
@@ -43,7 +41,6 @@ export function VoiceButton({
 }) {
   const [state, setState] = useState<"idle" | "recording" | "busy">("idle");
   const [live, setLive] = useState(false);
-  const [langIdx, setLangIdx] = useState(0);
   const rec = useRef<SpeechRec | null>(null);
   const mr = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
@@ -51,17 +48,7 @@ export function VoiceButton({
 
   useEffect(() => {
     setLive(!!getSR());
-    try {
-      const saved = localStorage.getItem("yaad:speech-lang");
-      if (saved) setLangIdx(Math.min(Number(saved) || 0, LANGS.length - 1));
-    } catch {}
   }, []);
-
-  function cycleLang() {
-    const next = (langIdx + 1) % LANGS.length;
-    setLangIdx(next);
-    try { localStorage.setItem("yaad:speech-lang", String(next)); } catch {}
-  }
 
   const join = (a: string, b: string) => (a && b ? `${a.trimEnd()} ${b}` : a || b);
 
@@ -69,7 +56,7 @@ export function VoiceButton({
   function startLive() {
     const SR = getSR()!;
     const r = new SR();
-    r.lang = LANGS[langIdx].code;
+    r.lang = SPEECH_LANG;
     r.continuous = true;
     r.interimResults = true;
     base.current = value;
@@ -137,17 +124,7 @@ export function VoiceButton({
   }
 
   return (
-    <div className="flex items-center gap-1">
-      {live && state === "idle" && (
-        <button
-          type="button"
-          onClick={cycleLang}
-          aria-label={`Speaking language: ${LANGS[langIdx].name}. Tap to change.`}
-          className="min-h-12 min-w-12 rounded-full border border-border px-2 text-sm font-semibold text-muted"
-        >
-          {LANGS[langIdx].label}
-        </button>
-      )}
+    <div className="flex items-center">
       <IconButton
         type="button"
         label={state === "recording" ? "Stop recording" : "Speak"}
